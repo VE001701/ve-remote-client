@@ -601,13 +601,32 @@ class _GeneralState extends State<_General> {
             ),
           ),
       ],
-      if (!isWeb && !bind.isCustomClient())
+      if (!isWeb)
         _OptionCheckBox(
           context,
           'Check for software update on startup',
           kOptionEnableCheckUpdate,
           isServer: false,
         ),
+      if (!isWeb && !incomingOnly)
+        _Button('Check for update now', () async {
+          stateGlobal.updateUrl.value = '';
+          bind.mainGetSoftwareUpdateUrl();
+          await Future.delayed(const Duration(seconds: 4));
+          final url = stateGlobal.updateUrl.value;
+          if (url.isNotEmpty) {
+            handleUpdate(url);
+          } else {
+            gFFI.dialogManager.show((setState, close, context) {
+              return CustomAlertDialog(
+                title: Text(translate('Check for update now')),
+                content: const Text(
+                    'You have the latest version of VE Remote.\n(If the check is switched off above, turn on "Check for software update on startup" first.)'),
+                actions: [dialogButton('OK', onPressed: close)],
+              );
+            });
+          }
+        }),
       if (showAutoUpdate)
         _OptionCheckBox(
           context,
@@ -2641,7 +2660,7 @@ class _AboutState extends State<_About> {
       final scrollController = ScrollController();
       return SingleChildScrollView(
         controller: scrollController,
-        child: _Card(title: translate('About RustDesk'), children: [
+        child: _Card(title: 'About VE Remote', children: [
           Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
@@ -2663,7 +2682,7 @@ class _AboutState extends State<_About> {
                       .marginSymmetric(vertical: 4.0)),
               InkWell(
                   onTap: () {
-                    launchUrlString('https://rustdesk.com/privacy.html');
+                    launchUrlString('https://remote.virtual-ease.com/privacy');
                   },
                   child: Text(
                     translate('Privacy Statement'),
@@ -2671,7 +2690,7 @@ class _AboutState extends State<_About> {
                   ).marginSymmetric(vertical: 4.0)),
               InkWell(
                   onTap: () {
-                    launchUrlString('https://rustdesk.com');
+                    launchUrlString('https://remote.virtual-ease.com');
                   },
                   child: Text(
                     translate('Website'),
@@ -2689,7 +2708,7 @@ class _AboutState extends State<_About> {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Text(
-                            'Copyright © ${DateTime.now().toString().substring(0, 4)} Purslane Tech Pte. Ltd.\n$license',
+                            'VE Remote is based on RustDesk (AGPL-3.0). Source code: https://github.com/VE001701/ve-remote-client\nCopyright © ${DateTime.now().toString().substring(0, 4)} Virtual Ease and the RustDesk contributors (Purslane Tech Pte. Ltd.)\n$license',
                             style: const TextStyle(color: Colors.white),
                           ),
                           Text(
