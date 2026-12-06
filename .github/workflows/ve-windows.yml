@@ -567,6 +567,23 @@ jobs:
             ./SignOutput/rustdesk-*.exe
           if-no-files-found: error
 
+      - name: Make VE Remote named copies of the installers
+        shell: bash
+        run: |
+          mkdir -p ve-named
+          for f in ./SignOutput/rustdesk-*.exe ./SignOutput/rustdesk-*.msi; do
+            b="$(basename "$f")"
+            cp "$f" "ve-named/VE-Remote-${b#rustdesk-}"
+          done
+          ls -l ve-named
+
+      - name: Upload VE Remote Windows installers (named VE-Remote)
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        with:
+          name: VE-Remote-Windows
+          path: ve-named/*
+          if-no-files-found: error
+
   publish-release:
     name: Publish signed update release
     needs: [build-for-windows-flutter]
