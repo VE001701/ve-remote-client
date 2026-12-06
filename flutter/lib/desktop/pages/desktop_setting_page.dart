@@ -2652,7 +2652,6 @@ class _AboutState extends State<_About> {
         'myId': myId
       };
     }(), hasData: (data) {
-      final license = data['license'].toString();
       final version = data['version'].toString();
       final buildDate = data['buildDate'].toString();
       final fingerprint = data['fingerprint'].toString();
@@ -2708,16 +2707,32 @@ class _AboutState extends State<_About> {
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Text(
-                            'VE Remote is based on RustDesk (AGPL-3.0). Source code: https://github.com/VE001701/ve-remote-client\nCopyright © ${DateTime.now().toString().substring(0, 4)} Virtual Ease and the RustDesk contributors (Purslane Tech Pte. Ltd.)\n$license',
-                            style: const TextStyle(color: Colors.white),
+                          InkWell(
+                            onTap: () =>
+                                launchUrlString('https://virtual-ease.com'),
+                            child: const Text(
+                              'VE Remote is Virtual Ease',
+                              style: TextStyle(
+                                  color: Colors.white,
+                                  fontWeight: FontWeight.w700,
+                                  decoration: TextDecoration.underline),
+                            ),
                           ),
                           Text(
-                            translate('Slogan_tip'),
-                            style: TextStyle(
-                                fontWeight: FontWeight.w800,
-                                color: Colors.white),
-                          )
+                            'Copyright © ${DateTime.now().toString().substring(0, 4)} Virtual Ease',
+                            style: const TextStyle(color: Colors.white),
+                          ).marginOnly(top: 4),
+                          InkWell(
+                            onTap: () => launchUrlString(
+                                'https://github.com/VE001701/ve-remote-client'),
+                            child: const Text(
+                              'Open source (AGPL-3.0) · Source code',
+                              style: TextStyle(
+                                  color: Colors.white,
+                                  fontSize: 12,
+                                  decoration: TextDecoration.underline),
+                            ),
+                          ).marginOnly(top: 4),
                         ],
                       ),
                     ),
